@@ -1,0 +1,18 @@
+{
+  "name": "unblinking",
+  "version": "1.0.0",
+  "description": "unblinking.in",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.2.0",
+    "@11ty/eleventy-img": "7.1.1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}

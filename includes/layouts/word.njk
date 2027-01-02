@@ -1,0 +1,15 @@
+{% extends "layouts/base.njk" %}
+{% set sectionName = "Words" %}{% set crumb = title %}{% set pageTitle = title %}{% set ogType = "article" %}{% set lang = language or "en" %}
+{% block head %}<script type="application/ld+json">{{ { "@context":"https://schema.org","@type":"CreativeWork","name":title,"inLanguage":lang,"genre":genre,"datePublished":page.date | iso } | json | safe }}</script>{% endblock %}
+{% block main %}<article class="shell read">
+{% include "crumbs.njk" %}
+{% if sample %}<p class="sample">Sample</p>{% endif %}
+<h1 lang="{{ lang }}" dir="{{ lang | dir }}">{{ title }}</h1>
+<p class="meta">{{ genre }}, {{ lang | langName }}, <time datetime="{{ page.date | iso }}">{{ page.date | day }}</time>{% if signature %}, {{ signature }}{% endif %}</p>
+{% if verse %}<div class="verse" lang="{{ lang }}" dir="{{ lang | dir }}">{% for st in verse | stanzas %}<p>{% for l in st %}<span>{{ l }}</span>{% endfor %}</p>{% endfor %}</div>{% endif %}
+{% if content %}<div class="prose" lang="{{ notesLanguage or lang if not verse else notesLanguage or 'en' }}"{% if not verse %} dir="{{ lang | dir }}"{% endif %}>{{ content | safe }}</div>{% endif %}
+{% if audio %}<h2>Listen</h2><audio controls preload="metadata" src="{{ audio }}" aria-label="Reading of {{ title }}"></audio>{% endif %}
+{% set vs = collections.words | slugs(variants) %}{% if vs.length %}<aside aria-label="Other versions"><h2>Other versions</h2><ul>{% for v in vs %}<li><a href="{{ v.url }}"><bdi lang="{{ v.data.language }}">{{ v.data.title }}</bdi></a>, {{ v.data.language | langName }}</li>{% endfor %}</ul></aside>{% endif %}
+{% include "share.njk" %}
+<p class="back"><a href="/words/">All words</a></p>
+</article>{% endblock %}

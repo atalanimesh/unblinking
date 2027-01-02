@@ -1,0 +1,12 @@
+---
+permalink: /search/index.html
+section: search
+pageTitle: Search
+pageDescription: Search everything on Unblinking.
+noindex: true
+---
+{% extends "layouts/base.njk" %}
+{% block main %}<div class="shell listing"><h1>Search</h1>
+<form class="search" role="search" action="/search/"><label for="q">Search in English, Hindi or Urdu</label><div><input id="q" name="q" type="search" autocomplete="off"><button class="button">Search</button></div></form>
+<p class="count" role="status"></p><div class="rows" id="results" data-index="/search.json"></div><nav class="pages" aria-label="Pages" hidden></nav>
+<noscript><p>Search needs JavaScript. You can still browse <a href="/perspectives/">Perspectives</a> and <a href="/books/">Books</a>.</p></noscript></div>{% endblock %}

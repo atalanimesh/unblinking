@@ -1,0 +1,10 @@
+---
+permalink: /sitemap.xml
+---
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for u in ["/","/perspectives/","/books/","/about/","/contact/","/privacy/"] %}<url><loc>{{ u | abs }}</loc></url>
+{% endfor %}{% if collections.words.length %}<url><loc>{{ "/words/" | abs }}</loc></url>
+{% endif %}{% if collections.sound.length %}<url><loc>{{ "/sound/" | abs }}</loc></url>
+{% endif %}{% for c in [collections.perspectives, collections.words, collections.sound, collections.books] %}{% for i in c %}<url><loc>{{ i.url | abs }}</loc></url>
+{% endfor %}{% endfor %}</urlset>

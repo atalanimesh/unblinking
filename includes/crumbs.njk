@@ -1,0 +1,2 @@
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/{{ section }}/">{{ sectionName }}</a></li><li aria-current="page">{{ crumb }}</li></ol></nav>
+<script type="application/ld+json">{{ { "@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://unblinking.in/"},{"@type":"ListItem","position":2,"name":sectionName,"item":("/" + section + "/") | abs},{"@type":"ListItem","position":3,"name":crumb}] } | json | safe }}</script>

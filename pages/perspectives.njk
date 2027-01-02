@@ -1,0 +1,13 @@
+---
+permalink: /perspectives/index.html
+section: perspectives
+pageTitle: Perspectives
+pageDescription: Essays, and short notes written when something felt important.
+---
+{% extends "layouts/base.njk" %}{% import "cards.njk" as c %}
+{% set items = collections.perspectives %}{% if not items.length %}{% set noindex = true %}{% endif %}
+{% block main %}<div class="shell listing"><h1>Perspectives</h1><p class="sub">Essays, and short notes written when something felt important.</p>
+{% if items.length %}{{ c.filters(items, [["format","Format"],["topics","Topic"]]) }}
+<div class="rows" data-list>{% for i in items %}{{ c.article(i, "h2") }}{% endfor %}</div>
+<p class="none" hidden>Nothing matches these filters. <button type="button" data-clear>Clear filters</button></p>
+<nav class="pages" aria-label="Pages" hidden></nav>{% else %}<p>Nothing has been published here yet.</p>{% endif %}</div>{% endblock %}

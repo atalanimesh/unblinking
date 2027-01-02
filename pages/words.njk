@@ -1,0 +1,13 @@
+---
+permalink: /words/index.html
+section: words
+pageTitle: Words
+pageDescription: Poetry, ghazals, satire and other literary writing.
+---
+{% extends "layouts/base.njk" %}{% import "cards.njk" as c %}
+{% set items = collections.words %}{% if not items.length %}{% set noindex = true %}{% endif %}
+{% block main %}<div class="shell listing"><h1>Words</h1><p class="sub">Poetry, ghazals, satire and other literary writing.</p>
+{% if items.length %}{{ c.filters(items, [["language","Language"],["genre","Type"]]) }}
+<div class="rows" data-list>{% for i in items %}{{ c.poem(i, "h2") }}{% endfor %}</div>
+<p class="none" hidden>Nothing matches these filters. <button type="button" data-clear>Clear filters</button></p>
+<nav class="pages" aria-label="Pages" hidden></nav>{% else %}<p>Nothing has been published here yet.</p>{% endif %}</div>{% endblock %}
