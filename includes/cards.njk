@@ -27,6 +27,7 @@
 <p><a class="button" href="{{ s.url }}" aria-label="Explore series: {{ s.data.title }}">Explore series</a></p></div>
 </article>{% endmacro %}
 {% macro player(d, url) %}{% if d.audio %}<audio controls preload="metadata" {% if not d.downloadAllowed %}controlslist="nodownload"{% endif %} src="{{ d.audio }}" aria-label="Play {{ d.title }}"></audio>{% endif %}
+{% if d.video %}<video controls playsinline preload="metadata" {% if d.artwork %}poster="{{ d.artwork }}" {% endif %}{% if not d.downloadAllowed %}controlslist="nodownload" {% endif %}src="{{ d.video }}" aria-label="Play {{ d.title }}">{% if d.captions %}<track kind="captions" src="{{ d.captions }}" srclang="{{ d.captionsLanguage or "en" }}" default>{% endif %}</video>{% endif %}
 {% if d.youtube %}<div class="embed" data-youtube="{{ d.youtube }}" data-title="{{ d.title }}"><button type="button">Play video from YouTube</button><p>Playing loads YouTube, which may set its own cookies. <a href="https://www.youtube.com/watch?v={{ d.youtube }}">Watch on YouTube instead</a></p></div>{% endif %}
 {% if d.links %}<p class="buttons">{% for l in d.links %}<a href="{{ l.url }}">Listen on {{ l.label }}</a>{% endfor %}</p>{% endif %}{% endmacro %}
 {% macro sound(i, tag="h3") %}<article class="row media" data-item data-kind="{{ i.data.kind }}" data-instrument="{{ i.data.instrument }}">

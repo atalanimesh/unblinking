@@ -52,7 +52,7 @@ function check(data, file, type) {
   if (type === "sound") {
     need("title"); need("artist"); need("kind");
     oneOf("kind", ["Original Composition", "Mohan Veena Performance", "Recording", "Musical Exploration"]);
-    if (!data.audio && !data.youtube && !(data.links || []).length) bad("add a recording, a YouTube video or a link to listen");
+    if (!data.audio && !data.video && !data.youtube && !(data.links || []).length) bad("add an audio or video recording");
     if (data.rightsConfirmed !== true) bad("confirm that you hold the rights before publishing");
   }
   if (type === "books") { need("title"); need("availability"); oneOf("availability", ["Published", "Announced", "Forthcoming"]); }
@@ -64,7 +64,16 @@ function check(data, file, type) {
   }
   for (const e of data.editions || []) { if (!e.retailer || !e.url) bad("each edition needs a retailer and a url"); url(e.url, "edition url"); }
   for (const l of data.links || []) { if (!l.label || !l.url) bad("each link needs a label and a url"); url(l.url, "link url"); }
-  url(data.audio, "audio");
+  for (const [k, kinds] of [["audio", /\.(mp3|m4a|wav|ogg)$/i], ["video", /\.(mp4|webm)$/i]]) {
+    const f = data[k];
+    if (!f) continue;
+    url(f, k);
+    if (!kinds.test(f)) bad(`${k} must be ${k === "audio" ? "an mp3, m4a, wav or ogg" : "an mp4 or webm"} file`);
+    if (f.startsWith("/assets/")) {
+      if (!fs.existsSync("." + f) && !data.sample) bad(`${k} file not found: ${f}`);
+      else if (fs.existsSync("." + f) && fs.statSync("." + f).size > 25 * 1024 * 1024) bad(`${k} file is larger than 25 MB, which the host does not accept. Make it smaller first`);
+    }
+  }
   if (data.youtube && !/^[\w-]{11}$/.test(data.youtube)) bad("youtube must be the 11-character video id only");
 }
 
@@ -102,7 +111,7 @@ export default function (cfg) {
   cfg.addPassthroughCopy("assets");
   cfg.addPassthroughCopy("CNAME");
   cfg.addPassthroughCopy({ "assets/favicon.svg": "favicon.svg" });
-  if (PREVIEW) cfg.addPassthroughCopy({ "samples/sample-drone.mp3": "assets/audio/sample-drone.mp3" });
+  if (PREVIEW) cfg.addPassthroughCopy({ "samples/sample-drone.mp3": "assets/audio/sample-drone.mp3", "samples/sample-video.mp4": "assets/video/sample-video.mp4" });
   else cfg.ignores.add("samples/**"); // never part of the real site
   cfg.on("eleventy.before", checkRedirects);
   cfg.amendLibrary("md", (md) => {

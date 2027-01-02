@@ -9,7 +9,7 @@ Sign in at https://app.pagescms.org with GitHub and open the `unblinking` reposi
 
 - **A perspective:** set "Where it was written" to Original Unblinking. Nothing else can be published, so work from On Systems cannot slip in.
 - **A poem:** put it in the Poem field. Press Enter for each line and leave an empty line between stanzas. Choose Urdu and the page runs right to left. Without a title, the first line is used.
-- **A recording:** upload the file, or paste the YouTube video id, or add links under Listen on. Tick the rights box, or it will not publish.
+- **A recording:** upload an audio file (mp3) or a video (mp4), each up to 25 MB. A longer video can go on YouTube; paste its video id. Tick the rights box, or it will not publish.
 - **A book:** buying links appear only when Availability is Published.
 - **A new series:** create its first book as a draft, create the series, then publish both. In the book, Series is the file name of the series, such as `on-systems-and-becoming`.
 - **Reading order:** change Position in the series on each book. Two books cannot share a position.

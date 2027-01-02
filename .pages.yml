@@ -2,6 +2,7 @@
 media:
   - { name: uploads, label: Pictures, input: assets/uploads, output: /assets/uploads, categories: [image] }
   - { name: audio, label: Recordings, input: assets/audio, output: /assets/audio, categories: [audio] }
+  - { name: video, label: Videos, input: assets/video, output: /assets/video, extensions: [mp4, webm] }
 components:
   status:
     label: Status
@@ -76,7 +77,8 @@ content:
       - { name: rightsConfirmed, label: I hold the rights to publish this, type: boolean, default: false }
       - { name: instrument, label: Instrument, type: string }
       - { name: duration, label: Length in seconds, type: number }
-      - { name: audio, label: Recording, type: file, options: { media: audio } }
+      - { name: audio, label: "Audio (mp3, up to 25 MB)", type: file, options: { media: audio } }
+      - { name: video, label: "Video (mp4, up to 25 MB)", type: file, options: { media: video } }
       - { name: youtube, label: YouTube video id, type: string, description: The 11 characters after v= in the address }
       - { name: links, label: Listen on, type: object, list: true, fields: [{ name: label, type: string, required: true }, { name: url, type: string, required: true }] }
       - { name: artwork, label: Artwork, type: image, options: { media: uploads } }

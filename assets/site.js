@@ -99,12 +99,12 @@ if (share) {
 }
 
 /* One recording at a time; YouTube loads only when asked */
-document.addEventListener("play", (e) => $$("audio").forEach((a) => a !== e.target && a.pause()), true);
-$$("audio").forEach((a) => a.addEventListener("error", () => {
+document.addEventListener("play", (e) => $$("audio,video").forEach((a) => a !== e.target && a.pause()), true);
+$$("audio,video").forEach((a) => a.addEventListener("error", () => {
   const p = document.createElement("p"); p.setAttribute("role", "alert"); p.textContent = "This recording could not be loaded. Please try again later."; a.after(p);
 }));
 $$(".embed").forEach((b) => $("button", b).addEventListener("click", () => {
-  $$("audio").forEach((a) => a.pause());
+  $$("audio,video").forEach((a) => a.pause());
   const f = document.createElement("iframe"); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.youtube}?autoplay=1`;
   f.title = b.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true; $("button", b).replaceWith(f); f.focus();
 }));
