@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "unblinking.in",
   "scripts": {
-    "build": "eleventy",
+    "build": "rm -rf _site && eleventy",
     "start": "eleventy --serve"
   },
   "devDependencies": {

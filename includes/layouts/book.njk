@@ -1,16 +1,20 @@
 {% extends "layouts/base.njk" %}{% import "cards.njk" as c %}
-{% set sectionName = "Books" %}{% set crumb = title %}{% set pageTitle = title %}{% set ogType = "book" %}
+{% set sectionName = "Books" %}{% set crumb = title %}{% set pageTitle = title %}{% set ogType = "book" %}{% set S = collections.series | bySlug(series) %}{% set crumbMid = S %}
 {% block head %}<script type="application/ld+json">{% set ld = { "@context":"https://schema.org","@type":"Book","name":title,"author":{"@type":"Person","name":settings.author},"url":page.url | abs } %}{{ ld | json | safe }}</script>{% endblock %}
 {% block main %}<div class="shell">{% include "crumbs.njk" %}
 <article class="bookpage">
 <div class="cover">{{ c.cover({title:title,cover:cover,coverAlt:coverAlt}) }}</div>
 <div>
+{% if sample %}<p class="sample">Sample</p>{% endif %}
 <h1>{{ title }}</h1>
 {% if subtitle %}<p class="sub">{{ subtitle }}</p>{% endif %}
-<p class="meta">{{ settings.author }}<br>{% if series %}{{ series }}, book {{ seriesOrder }}<br>{% endif %}<strong>{{ availability }}</strong>{% if releaseDate %}, {{ releaseDate | day }}{% endif %}</p>
+<p class="meta">{{ settings.author }}<br>{% if S %}<a href="{{ S.url }}">{{ S.data.title }}</a>, book {{ seriesOrder }}<br>{% endif %}<strong>{{ availability }}</strong>{% if releaseDate %}, {{ releaseDate | day }}{% endif %}</p>
 <div class="prose">{{ content | safe }}</div>
 {% if editions and availability == "Published" %}<h2>Buy the book</h2><ul class="editions">{% for e in editions %}<li><a class="button" href="{{ e.url }}">Buy on {{ e.retailer }}{% include "ext.njk" %}</a><span>{{ [e.format, e.region, ("ISBN " + e.isbn) if e.isbn] | select | join(", ") }}</span></li>{% endfor %}</ul>{% endif %}
+{% if story %}<h2>The story behind this book</h2><div class="prose">{% for st in story | stanzas %}<p>{{ st | join(" ") }}</p>{% endfor %}</div>{% endif %}
 {% include "share.njk" %}
 </div></article>
-{% if series %}{% set others = [] %}{% for b in collections.books %}{% if b.data.series == series and b.url != page.url %}{% set others = (others.push(b), others) %}{% endif %}{% endfor %}{% if others.length %}<section class="more"><h2>More in {{ series }}</h2><div class="books">{% for b in others %}{{ c.book(b) }}{% endfor %}</div></section>{% endif %}{% endif %}
+{% if S %}{% set all = collections.books | inSeries(series) %}{% set others = [] %}{% for b in all %}{% if b.url != page.url %}{% set others = (others.push(b), others) %}{% endif %}{% endfor %}{% set before = all | beside(page.url, -1) %}{% set after = all | beside(page.url, 1) %}
+{% if others.length %}<nav class="order" aria-label="Reading order">{% if before %}<a href="{{ before.url }}" rel="prev"><span>Previous book</span> {{ before.data.title }}</a>{% endif %}{% if after %}<a class="next" href="{{ after.url }}" rel="next"><span>Next book</span> {{ after.data.title }}</a>{% endif %}</nav>
+<section class="more"><h2>More in <a href="{{ S.url }}">{{ S.data.title }}</a></h2><div class="books">{% for b in others %}{{ c.book(b) }}{% endfor %}</div></section>{% endif %}{% endif %}
 <p class="back"><a href="/books/">All books</a></p></div>{% endblock %}

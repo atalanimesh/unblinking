@@ -1,7 +1,15 @@
 {
+  "modules": [
+    "perspectives",
+    "words",
+    "sound",
+    "books"
+  ],
+  "showEmpty": false,
   "leadPerspective": "",
   "secondaryPerspectives": [],
-  "featuredBook": "systems-choices-and-consequences",
   "featuredWords": [],
-  "featuredSound": ""
+  "featuredSound": "",
+  "featuredSeries": "on-systems-and-becoming",
+  "featuredBook": "systems-choices-and-consequences"
 }

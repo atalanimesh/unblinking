@@ -2,7 +2,7 @@
 title: "Systems, Choices, and Consequences"
 status: published
 availability: Published
-series: On Systems and Becoming
+series: on-systems-and-becoming
 seriesOrder: 1
 category: Systems & Society
 cover: /assets/covers/systems-choices-and-consequences.jpg

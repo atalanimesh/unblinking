@@ -1,5 +1,4 @@
 ---
-title: دلِ ناداں تجھے ہوا کیا ہے
 language: ur
 genre: Ghazal
 status: published

@@ -1,0 +1,6 @@
+---
+pagination: { data: redirects, size: 1, alias: r }
+permalink: "{{ r.from }}"
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{{ r.to | abs }}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={{ r.to }}"></head><body><p>This page has moved to <a href="{{ r.to }}">a new address</a>.</p></body></html>

@@ -2,7 +2,7 @@
 title: "The Shape of Judgment"
 status: published
 availability: Forthcoming
-series: On Systems and Becoming
+series: on-systems-and-becoming
 seriesOrder: 3
 category: Systems & Society
 cover: /assets/covers/the-shape-of-judgment.jpg

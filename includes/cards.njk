@@ -1,26 +1,38 @@
-{% macro article(i, tag="h3") %}<article class="row" data-item data-format="{{ i.data.format }}" data-topics="{{ (i.data.topics or []) | join('|') }}">
+{% macro article(i, tag="h3") %}<article class="row" data-item data-format="{{ i.data.format }}" data-category="{{ i.data.category }}">
 <{{ tag }}><a href="{{ i.url }}">{{ i | heading }}</a></{{ tag }}>
 {% set t = i | teaser %}{% if t %}<p>{{ t }}</p>{% endif %}
-<p class="meta">{{ i.data.format }}, <time datetime="{{ i.date | iso }}">{{ i.date | day }}</time></p>
+<p class="meta">{{ i.data.category }}, <time datetime="{{ i.date | iso }}">{{ i.date | day }}</time>{% set m = i.rawInput | minutes %}{% if m %}, {{ m }} min read{% endif %}</p>
+{% if i.data.sample %}<p class="sample">Sample</p>{% endif %}
 </article>{% endmacro %}
 {% macro poem(i, tag="h3") %}<article class="row poem" data-item data-language="{{ i.data.language or 'en' }}" data-genre="{{ i.data.genre }}">
-<{{ tag }} lang="{{ i.data.language or 'en' }}" dir="{{ i.data.language | dir }}"><a href="{{ i.url }}">{{ i.data.title }}</a></{{ tag }}>
-{% if i.data.verse %}<p class="lines" lang="{{ i.data.language or 'en' }}" dir="{{ i.data.language | dir }}">{% for l in i.data.verse | firstLines %}{{ l }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+<{{ tag }} lang="{{ i.data.language or 'en' }}" dir="{{ i.data.language | dir }}"><a href="{{ i.url }}">{{ i | heading }}</a></{{ tag }}>
+{% if i.data.excerpt %}<p>{{ i.data.excerpt }}</p>{% elif i.data.verse and i.data.title %}<p class="lines" lang="{{ i.data.language or 'en' }}" dir="{{ i.data.language | dir }}">{% for l in i.data.verse | firstLines %}{{ l }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
 <p class="meta">{{ i.data.genre }}, {{ (i.data.language or 'en') | langName }}, <time datetime="{{ i.date | iso }}">{{ i.date | day }}</time></p>
 {% if i.data.sample %}<p class="sample">Sample</p>{% endif %}
 </article>{% endmacro %}
 {% macro cover(b) %}{% if b.cover %}<img src="{{ b.cover }}" alt="{{ b.coverAlt }}">{% else %}<span class="nocover">{{ b.title }}</span>{% endif %}{% endmacro %}
-{% macro book(i, tag="h3") %}<article class="book" data-item data-availability="{{ i.data.availability }}" data-category="{{ i.data.category }}">
+{% macro book(i, tag="h3", intro=false) %}<article class="book" data-item>
 <div class="cover">{{ cover(i.data) }}</div>
 <{{ tag }}><a href="{{ i.url }}">{{ i.data.title }}</a></{{ tag }}>
-<p class="meta">{% if i.data.series %}{{ i.data.series }}, book {{ i.data.seriesOrder }}<br>{% endif %}{{ i.data.availability }}</p>
+<p class="meta">{% if i.data.series %}Book {{ i.data.seriesOrder }}, {% endif %}{{ i.data.availability }}</p>
+{% if intro %}<p>{{ i.data.excerpt or (i.rawInput | trim) }}</p>{% endif %}
+{% if i.data.sample %}<p class="sample">Sample</p>{% endif %}
+</article>{% endmacro %}
+{% macro seriesCard(s, books, tag="h3") %}<article class="series">
+<div class="art">{% if s.data.art %}<img src="{{ s.data.art }}" alt="{{ s.data.artAlt }}">{% else %}{% for b in books.slice(0, 4) %}{% if b.data.cover %}<img src="{{ b.data.cover }}" alt="">{% else %}<span class="nocover">{{ b.data.title }}</span>{% endif %}{% endfor %}{% endif %}</div>
+<div><{{ tag }}><a href="{{ s.url }}">{{ s.data.title }}</a></{{ tag }}>
+<p>{{ s.data.excerpt }}</p>
+<p class="meta">{{ books.length }} {{ "book" if books.length == 1 else "books" }}</p>
+{% if s.data.sample %}<p class="sample">Sample</p>{% endif %}
+<p><a class="button" href="{{ s.url }}" aria-label="Explore series: {{ s.data.title }}">Explore series</a></p></div>
 </article>{% endmacro %}
 {% macro player(d, url) %}{% if d.audio %}<audio controls preload="metadata" {% if not d.downloadAllowed %}controlslist="nodownload"{% endif %} src="{{ d.audio }}" aria-label="Play {{ d.title }}"></audio>{% endif %}
+{% if d.video %}<video controls playsinline preload="metadata" {% if d.artwork %}poster="{{ d.artwork }}" {% endif %}{% if not d.downloadAllowed %}controlslist="nodownload" {% endif %}src="{{ d.video }}" aria-label="Play {{ d.title }}">{% if d.captions %}<track kind="captions" src="{{ d.captions }}" srclang="{{ d.captionsLanguage or "en" }}" default>{% endif %}</video>{% endif %}
 {% if d.youtube %}<div class="embed" data-youtube="{{ d.youtube }}" data-title="{{ d.title }}"><button type="button">Play video from YouTube</button><p>Playing loads YouTube, which may set its own cookies. <a href="https://www.youtube.com/watch?v={{ d.youtube }}">Watch on YouTube instead</a></p></div>{% endif %}
 {% if d.links %}<p class="buttons">{% for l in d.links %}<a href="{{ l.url }}">Listen on {{ l.label }}</a>{% endfor %}</p>{% endif %}{% endmacro %}
-{% macro sound(i, tag="h3") %}<article class="row media" data-item data-kind="{{ i.data.kind }}">
+{% macro sound(i, tag="h3") %}<article class="row media" data-item data-kind="{{ i.data.kind }}" data-instrument="{{ i.data.instrument }}">
 <{{ tag }}><a href="{{ i.url }}">{{ i.data.title }}</a></{{ tag }}>
-<p class="meta">{{ i.data.artist }}{% if i.data.kind %}, {{ i.data.kind }}{% endif %}{% if i.data.duration %}, {{ i.data.duration | duration }}{% endif %}, <time datetime="{{ i.date | iso }}">{{ i.date | day }}</time></p>
+<p class="meta">{{ i.data.artist }}{% if i.data.kind %}, {{ i.data.kind }}{% endif %}{% if i.data.instrument %}, {{ i.data.instrument }}{% endif %}{% if i.data.duration %}, {{ i.data.duration | duration }}{% endif %}, <time datetime="{{ i.date | iso }}">{{ i.date | day }}</time></p>
 {% if i.data.sample %}<p class="sample">Sample</p>{% endif %}
 </article>{% endmacro %}
 {% macro filters(items, groups) %}<form class="filters" hidden aria-label="Filter">{% for g in groups %}{% set vals = items | values(g[0]) %}{% if vals.length > 1 %}<label>{{ g[1] }} <select name="{{ g[0] }}"><option value="">All</option>{% for v in vals %}<option value="{{ v }}">{{ (v | langName) if g[0] == 'language' else v }}</option>{% endfor %}</select></label>{% endif %}{% endfor %}<button type="reset" hidden>Clear filters</button></form>

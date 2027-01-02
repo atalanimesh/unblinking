@@ -2,6 +2,7 @@
 media:
   - { name: uploads, label: Pictures, input: assets/uploads, output: /assets/uploads, categories: [image] }
   - { name: audio, label: Recordings, input: assets/audio, output: /assets/audio, categories: [audio] }
+  - { name: video, label: Videos, input: assets/video, output: /assets/video, extensions: [mp4, webm] }
 components:
   status:
     label: Status
@@ -16,6 +17,7 @@ components:
     required: true
     default: en
     options: { values: [{ value: en, label: English }, { value: hi, label: Hindi }, { value: ur, label: Urdu }] }
+  related: { label: Related entries, type: string, list: true, description: "File names without .md. Leave empty to choose automatically" }
   slugs: { type: string, list: true, description: "The last part of the page address, for example note-2026-10-30" }
 content:
   - name: perspectives
@@ -24,18 +26,20 @@ content:
     path: content/perspectives
     exclude: [perspectives.11tydata.js]
     filename: { template: "{primary}.md", field: create }
-    view: { fields: [title, format, status, date], primary: title, default: { sort: date, order: desc } }
+    view: { fields: [title, category, status, date], primary: title, default: { sort: date, order: desc } }
     fields:
-      - { name: title, label: Title, type: string, description: Leave empty for a short note }
-      - { name: format, label: Format, type: select, required: true, default: Essay, options: { values: [Essay, Note] } }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: category, label: Category, type: select, required: true, options: { values: [Society, Philosophy, Relationships, Leadership, Human Behaviour, Everyday Observations] } }
+      - { name: format, label: Format, type: select, required: true, default: Essay, options: { values: [Essay, Reflection] } }
+      - { name: origin, label: Where it was written, type: select, required: true, default: Needs review, description: Only Original Unblinking can be published, options: { values: [Original Unblinking, Needs review, Imported or external] } }
       - { name: status, component: status }
       - { name: date, label: Date, type: date, required: true, description: A future date holds the entry back until that day in India }
       - { name: subtitle, label: Subtitle, type: string }
       - { name: excerpt, label: Short summary, type: text }
-      - { name: topics, label: Topics, type: string, list: true }
       - { name: image, label: Picture, type: image, options: { media: uploads } }
       - { name: imageAlt, label: Picture description, type: string, description: Needed when there is a picture }
-      - { name: source, label: First published at (link), type: string }
+      - { name: source, label: "Link to the original, if any", type: string }
+      - { name: relatedItems, component: related }
       - { name: body, label: Text, type: rich-text }
   - name: words
     label: Words
@@ -45,16 +49,18 @@ content:
     filename: { template: "{primary}.md", field: create }
     view: { fields: [title, genre, language, status, date], primary: title, default: { sort: date, order: desc } }
     fields:
-      - { name: title, label: Title, type: string, required: true }
+      - { name: title, label: Title, type: string, description: "Leave empty to use the first line of the poem" }
       - { name: language, component: language }
-      - { name: genre, label: Type, type: select, required: true, options: { values: [Ghazal, Poetry, Satire, Prose] } }
+      - { name: genre, label: Type, type: select, required: true, options: { values: [Ghazal, Poetry, Satire, Creative Prose] } }
       - { name: status, component: status }
       - { name: date, label: Date, type: date, required: true }
       - { name: verse, label: Poem, type: text, description: Press Enter for each line and leave an empty line between stanzas }
+      - { name: excerpt, label: Short extract for lists, type: text }
       - { name: signature, label: Signature, type: string }
       - { name: audio, label: Reading, type: file, options: { media: audio } }
       - { name: variants, label: Other versions, component: slugs }
-      - { name: body, label: Prose, or a note about the poem, type: rich-text }
+      - { name: relatedItems, component: related }
+      - { name: body, label: "Prose, or a note about the poem", type: rich-text }
   - name: sound
     label: Sound
     type: collection
@@ -65,18 +71,39 @@ content:
     fields:
       - { name: title, label: Title, type: string, required: true }
       - { name: artist, label: Artist, type: string, required: true, default: Tula by Atal }
-      - { name: kind, label: Type, type: select, options: { values: [Original Composition, Performance, Recording, Musical Exploration] } }
+      - { name: kind, label: Type, type: select, required: true, options: { values: [Original Composition, Mohan Veena Performance, Recording, Musical Exploration] } }
       - { name: status, component: status }
       - { name: date, label: Date, type: date, required: true }
+      - { name: rightsConfirmed, label: I hold the rights to publish this, type: boolean, default: false }
+      - { name: instrument, label: Instrument, type: string }
       - { name: duration, label: Length in seconds, type: number }
-      - { name: audio, label: Recording, type: file, options: { media: audio } }
+      - { name: audio, label: "Audio (mp3, up to 25 MB)", type: file, options: { media: audio } }
+      - { name: video, label: "Video (mp4, up to 25 MB)", type: file, options: { media: video } }
       - { name: youtube, label: YouTube video id, type: string, description: The 11 characters after v= in the address }
       - { name: links, label: Listen on, type: object, list: true, fields: [{ name: label, type: string, required: true }, { name: url, type: string, required: true }] }
       - { name: artwork, label: Artwork, type: image, options: { media: uploads } }
       - { name: artworkAlt, label: Artwork description, type: string }
       - { name: credits, label: Credits, type: string, list: true }
       - { name: transcript, label: Transcript, type: text }
+      - { name: relatedItems, component: related }
       - { name: body, label: Notes, type: rich-text }
+  - name: series
+    label: Book series
+    type: collection
+    path: content/series
+    exclude: [series.11tydata.js]
+    filename: { template: "{primary}.md", field: create }
+    view: { fields: [title, status, order], primary: title }
+    fields:
+      - { name: title, label: Series name, type: string, required: true }
+      - { name: subtitle, label: Subtitle, type: string }
+      - { name: status, component: status }
+      - { name: order, label: Place on the Books page, type: number }
+      - { name: excerpt, label: One line about the series, type: text, required: true }
+      - { name: audience, label: Who it is for, type: string }
+      - { name: art, label: Series picture, type: image, options: { media: uploads } }
+      - { name: artAlt, label: Picture description, type: string }
+      - { name: body, label: "The idea, and why you wrote it", type: rich-text }
   - name: books
     label: Books
     type: collection
@@ -89,9 +116,11 @@ content:
       - { name: subtitle, label: Subtitle, type: string }
       - { name: status, component: status }
       - { name: availability, label: Availability, type: select, required: true, options: { values: [Published, Announced, Forthcoming] } }
-      - { name: series, label: Series, type: string }
-      - { name: seriesOrder, label: Number in series, type: number }
+      - { name: series, label: Series, type: string, description: "File name of the series, for example on-systems-and-becoming. Leave empty for a standalone book" }
+      - { name: seriesOrder, label: Position in the series, type: number }
       - { name: category, label: Category, type: select, options: { values: [Systems & Society, Organisations & Technology, Young Minds, Literature & Poetry] } }
+      - { name: excerpt, label: Short description for lists, type: text }
+      - { name: story, label: The story behind this book, type: text }
       - { name: cover, label: Cover, type: image, options: { media: uploads } }
       - { name: coverAlt, label: Cover description, type: string }
       - name: editions
@@ -110,11 +139,35 @@ content:
     type: file
     path: data/home.json
     fields:
+      - { name: modules, label: Order of sections, type: string, list: true, description: "perspectives, words, sound, books. Remove one to hide it" }
+      - { name: showEmpty, label: Show sections that have no entries, type: boolean }
       - { name: leadPerspective, label: Lead perspective, type: string, description: Leave empty for the newest }
       - { name: secondaryPerspectives, label: Two more perspectives, component: slugs }
-      - { name: featuredBook, label: Featured book, type: string }
       - { name: featuredWords, label: Featured words, component: slugs }
       - { name: featuredSound, label: Featured sound, type: string }
+      - { name: featuredSeries, label: Featured series, type: string }
+      - { name: featuredBook, label: Featured book, type: string }
+  - name: about
+    label: About page
+    type: file
+    path: content/about.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: section, type: string, hidden: true }
+      - { name: pageTitle, type: string, hidden: true }
+      - { name: pageDescription, label: Description for search engines, type: text }
+      - { name: portrait, label: Your photo, type: image, options: { media: uploads } }
+      - { name: portraitAlt, label: Photo description, type: string }
+      - { name: body, label: Text, type: rich-text }
+  - name: redirects
+    label: Old addresses
+    type: file
+    path: data/redirects.json
+    list: true
+    fields:
+      - { name: from, label: Old address, type: string, required: true }
+      - { name: to, label: New address, type: string, required: true }
   - name: settings
     label: Site settings
     type: file
