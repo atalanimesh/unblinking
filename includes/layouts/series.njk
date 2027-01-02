@@ -1,0 +1,13 @@
+{% extends "layouts/base.njk" %}{% import "cards.njk" as c %}
+{% set sectionName = "Books" %}{% set crumb = title %}{% set pageTitle = title %}{% set books = collections.books | inSeries(page.fileSlug) %}
+{% block head %}<script type="application/ld+json">{% set parts = [] %}{% for b in books %}{% set parts = (parts.push({"@type":"Book","name":b.data.title,"position":b.data.seriesOrder,"url":b.url | abs}), parts) %}{% endfor %}{{ { "@context":"https://schema.org","@type":"BookSeries","name":title,"url":page.url | abs,"author":{"@type":"Person","name":settings.author},"hasPart":parts } | json | safe }}</script>{% endblock %}
+{% block main %}<div class="shell listing">{% include "crumbs.njk" %}
+{% if sample %}<p class="sample">Sample</p>{% endif %}
+<h1>{{ title }}</h1>
+{% if subtitle %}<p class="sub">{{ subtitle }}</p>{% endif %}
+{% if art %}<figure class="banner"><img src="{{ art }}" alt="{{ artAlt }}"></figure>{% endif %}
+<div class="prose concept">{{ content | safe }}</div>
+{% if audience %}<p class="meta">For {{ audience }}</p>{% endif %}
+<section class="group"><h2>The books, in reading order</h2><div class="books">{% for b in books %}{{ c.book(b, "h3", true) }}{% endfor %}</div></section>
+{% include "share.njk" %}
+<p class="back"><a href="/books/">All books</a></p></div>{% endblock %}

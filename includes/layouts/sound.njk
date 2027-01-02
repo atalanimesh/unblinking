@@ -5,12 +5,13 @@
 {% include "crumbs.njk" %}
 {% if sample %}<p class="sample">Sample</p>{% endif %}
 <h1>{{ title }}</h1>
-<p class="meta">{{ artist }}{% if kind %}, {{ kind }}{% endif %}{% if duration %}, {{ duration | duration }}{% endif %}, <time datetime="{{ page.date | iso }}">{{ page.date | day }}</time></p>
+<p class="meta">{{ artist }}{% if kind %}, {{ kind }}{% endif %}{% if instrument %}, {{ instrument }}{% endif %}{% if duration %}, {{ duration | duration }}{% endif %}, <time datetime="{{ page.date | iso }}">{{ page.date | day }}</time></p>
 {% if artwork %}<figure><img src="{{ artwork }}" alt="{{ artworkAlt }}"></figure>{% endif %}
 {{ c.player({title:title,audio:audio,youtube:youtube,links:links,downloadAllowed:downloadAllowed}) }}
 <div class="prose">{{ content | safe }}</div>
 {% if credits %}<h2>Credits</h2><ul>{% for x in credits %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
 {% if transcript %}<details><summary>Transcript</summary><div class="verse">{% for st in transcript | stanzas %}<p>{% for l in st %}<span>{{ l }}</span>{% endfor %}</p>{% endfor %}</div></details>{% endif %}
 {% include "share.njk" %}
+{% set rel = collections.sound | related(page, relatedItems, "kind", kind) %}{% if rel.length %}<aside aria-label="Related"><h2>Related</h2><ul>{% for r in rel %}<li><a href="{{ r.url }}">{{ r.data.title }}</a></li>{% endfor %}</ul></aside>{% endif %}
 <p class="back"><a href="/sound/">All sound</a></p>
 </article>{% endblock %}

@@ -1,0 +1,10 @@
+[
+  {
+    "from": "/systems.html",
+    "to": "/books/"
+  },
+  {
+    "from": "/about.html",
+    "to": "/about/"
+  }
+]

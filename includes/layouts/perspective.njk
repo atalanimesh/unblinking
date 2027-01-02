@@ -1,17 +1,16 @@
 {% extends "layouts/base.njk" %}
-{% set sectionName = "Perspectives" %}{% set isNote = not title %}
-{% set item = { data: { title: title }, rawInput: page.rawInput } %}
-{% set crumb = title or ("Note, " + (page.date | day)) %}{% set pageTitle = crumb %}{% set ogType = "article" %}
+{% set sectionName = "Perspectives" %}
+{% set crumb = title %}{% set pageTitle = crumb %}{% set ogType = "article" %}
 {% block head %}<script type="application/ld+json">{{ { "@context":"https://schema.org","@type":"BlogPosting","headline":crumb,"datePublished":page.date | iso,"author":{"@type":"Person","name":settings.author,"url":"https://unblinking.in/about/"},"mainEntityOfPage":page.url | abs } | json | safe }}</script>{% endblock %}
-{% block main %}<article class="shell read{{ ' note' if isNote }}">
+{% block main %}<article class="shell read">
 {% include "crumbs.njk" %}
+{% if sample %}<p class="sample">Sample</p>{% endif %}
 <h1>{{ crumb }}</h1>
 {% if subtitle %}<p class="sub">{{ subtitle }}</p>{% endif %}
-{% if not isNote %}<p class="meta">{{ settings.author }}, <time datetime="{{ page.date | iso }}">{{ page.date | day }}</time>{% set m = page.rawInput | minutes %}{% if m %}, {{ m }} min read{% endif %}{% if updated %}. Updated {{ updated | day }}{% endif %}</p>{% endif %}
+<p class="meta">{{ settings.author }}, {{ category }}, <time datetime="{{ page.date | iso }}">{{ page.date | day }}</time>{% set m = page.rawInput | minutes %}{% if m %}, {{ m }} min read{% endif %}{% if updated %}. Updated {{ updated | day }}{% endif %}</p>
 {% if image %}<figure><img src="{{ image }}" alt="{{ imageAlt }}">{% if imageCaption %}<figcaption>{{ imageCaption }}</figcaption>{% endif %}</figure>{% endif %}
 <div class="prose">{{ content | safe }}</div>
-{% if source %}<p class="meta">First published on <a href="{{ source }}" target="_blank" rel="noopener">On Systems{% include "newtab.njk" %}</a></p>{% endif %}
 {% include "share.njk" %}
-{% set rel = collections.perspectives | related(page, topics) %}{% if rel.length %}<aside aria-label="Related"><h2>Related</h2><ul>{% for r in rel %}<li><a href="{{ r.url }}">{{ r | heading }}</a></li>{% endfor %}</ul></aside>{% endif %}
+{% set rel = collections.perspectives | related(page, relatedItems, "category", category) %}{% if rel.length %}<aside aria-label="Related"><h2>Related</h2><ul>{% for r in rel %}<li><a href="{{ r.url }}">{{ r | heading }}</a></li>{% endfor %}</ul></aside>{% endif %}
 <p class="back"><a href="/perspectives/">All perspectives</a></p>
 </article>{% endblock %}

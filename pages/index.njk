@@ -4,18 +4,24 @@ layout: null
 ---
 {% extends "layouts/base.njk" %}{% import "cards.njk" as c %}
 {% block head %}<script type="application/ld+json">{{ { "@context":"https://schema.org","@graph":[{"@type":"WebSite","name":settings.name,"url":"https://unblinking.in/","description":settings.description},{"@type":"Person","name":settings.author,"url":"https://unblinking.in/about/","sameAs":[settings.linkedin,settings.onSystems]}] } | json | safe }}</script>{% endblock %}
+{% macro empty(title, text, url) %}<section class="band line"><div class="shell"><h2>{{ title }}</h2><p>{{ text }}</p><p class="go"><a href="{{ url }}">Visit {{ title }}</a></p></div></section>{% endmacro %}
 {% block main %}
 <section class="hero"><div class="shell">{% include "mark.svg.njk" %}
 <h1>{{ settings.heroHeading }}</h1><p>{{ settings.heroText }}</p><p><a href="/about/">More about me</a></p></div></section>
-{% set P = collections.perspectives %}{% set lead = (P | slugs([home.leadPerspective]))[0] or P[0] %}
-{% if lead %}{% set second = P | slugs(home.secondaryPerspectives) %}{% if not second.length %}{% set second = (P | without([lead])).slice(0, 2) %}{% endif %}
-<section class="band writing"><div class="shell"><h2 class="vh">Latest writing</h2><div class="split"><div class="lead">{{ c.article(lead) }}</div><div>{% for s in second.slice(0, 2) %}{{ c.article(s) }}{% endfor %}</div></div><p class="go"><a href="/perspectives/">Explore perspectives</a></p></div></section>{% endif %}
-{% set B = collections.books %}{% set b = (B | slugs([home.featuredBook]))[0] or B[0] %}
-{% if b %}<section class="band white"><div class="shell"><h2>Books</h2><div class="featured"><div class="cover">{{ c.cover(b.data) }}</div><div><h3>{{ b.data.title }}</h3><p class="meta">{% if b.data.series %}{{ b.data.series }}, book {{ b.data.seriesOrder }}{% endif %}</p>{{ b.content | safe }}<p><a class="button" href="{{ b.url }}">Explore the book</a></p></div></div>
-{% set rest = (B | without([b])).slice(0, 3) %}{% if rest.length %}<div class="books">{% for i in rest %}{{ c.book(i) }}{% endfor %}</div>{% endif %}<p class="go"><a href="/books/">View all books</a></p></div></section>{% endif %}
-{% set W = collections.words %}{% if W.length %}{% set w = W | slugs(home.featuredWords) %}{% if not w.length %}{% set w = W.slice(0, 2) %}{% endif %}
-<section class="band stone"><div class="shell"><h2>Words</h2><div class="pair">{% for i in w %}{{ c.poem(i) }}{% endfor %}</div><p class="go"><a href="/words/">Explore words</a></p></div></section>{% endif %}
-{% set S = collections.sound %}{% if S.length %}{% set s = (S | slugs([home.featuredSound]))[0] or S[0] %}
-<section class="band ink"><div class="shell"><h2>Sound</h2><div class="feature{{ ' art' if s.data.artwork }}">{% if s.data.artwork %}<img src="{{ s.data.artwork }}" alt="{{ s.data.artworkAlt }}">{% endif %}<div>{% if s.data.sample %}<p class="sample">Sample</p>{% endif %}<h3><a href="{{ s.url }}">{{ s.data.title }}</a></h3><p class="meta">{{ s.data.artist }}{% if s.data.duration %}, {{ s.data.duration | duration }}{% endif %}</p>{{ c.player(s.data) }}</div></div><p class="go"><a href="/sound/">Explore sound</a></p></div></section>{% endif %}
+{% for m in home.modules %}
+{% if m == "perspectives" %}{% set P = collections.perspectives %}{% if P.length %}{% set lead = (P | slugs([home.leadPerspective]))[0] or P[0] %}{% set second = P | slugs(home.secondaryPerspectives) | without([lead]) %}{% if not second.length %}{% set second = P | without([lead]) %}{% endif %}
+<section class="band writing"><div class="shell"><h2>Perspectives</h2><div class="split{{ ' one' if P.length == 1 }}"><div class="lead">{{ c.article(lead) }}</div>{% if P.length > 1 %}<div>{% for s in second.slice(0, 2) %}{{ c.article(s) }}{% endfor %}</div>{% endif %}</div><p class="go"><a href="/perspectives/">Explore perspectives</a></p></div></section>
+{% elif home.showEmpty %}{{ empty("Perspectives", "Essays on society, philosophy, relationships and everyday life.", "/perspectives/") }}{% endif %}
+{% elif m == "words" %}{% set W = collections.words %}{% if W.length %}{% set w = W | slugs(home.featuredWords) %}{% if not w.length %}{% set w = W %}{% endif %}
+<section class="band stone"><div class="shell"><h2>Words</h2><div class="pair">{% for i in w.slice(0, 2) %}{{ c.poem(i) }}{% endfor %}</div><p class="go"><a href="/words/">Explore words</a></p></div></section>
+{% elif home.showEmpty %}{{ empty("Words", "Hindi and Urdu poetry, ghazals, satire and creative writing.", "/words/") }}{% endif %}
+{% elif m == "sound" %}{% set S = collections.sound %}{% if S.length %}{% set s = (S | slugs([home.featuredSound]))[0] or S[0] %}
+<section class="band ink"><div class="shell"><h2>Sound</h2><div class="feature{{ ' art' if s.data.artwork }}">{% if s.data.artwork %}<img src="{{ s.data.artwork }}" alt="{{ s.data.artworkAlt }}">{% endif %}<div>{% if s.data.sample %}<p class="sample">Sample</p>{% endif %}<h3><a href="{{ s.url }}">{{ s.data.title }}</a></h3><p class="meta">{{ s.data.artist }}{% if s.data.duration %}, {{ s.data.duration | duration }}{% endif %}</p>{{ c.player(s.data) }}</div></div><p class="go"><a href="/sound/">Explore sound</a></p></div></section>
+{% elif home.showEmpty %}{{ empty("Sound", "Music by Tula by Atal, and Mohan Veena performances.", "/sound/") }}{% endif %}
+{% elif m == "books" and collections.books.length %}{% set R = (collections.series | bySlug(home.featuredSeries)) or collections.series[0] %}{% set b = (collections.books | bySlug(home.featuredBook)) %}
+<section class="band white"><div class="shell"><h2>Books</h2>{% if b %}<div class="featured"><div class="cover">{{ c.cover(b.data) }}</div><div><h3>{{ b.data.title }}</h3>{{ b.content | safe }}<p><a class="button" href="{{ b.url }}">Explore the book</a></p></div></div>{% endif %}
+{% if R %}<div class="fromseries"><h3>The series: <a href="{{ R.url }}">{{ R.data.title }}</a></h3><p>{{ R.data.excerpt }}</p>{% set rest = collections.books | inSeries(R.fileSlug) | without([b]) %}<div class="books">{% for i in rest.slice(0, 3) %}{{ c.book(i, "h4") }}{% endfor %}</div></div>{% endif %}
+<p class="go">{% if R %}<a href="{{ R.url }}">Explore the series</a> {% endif %}<a href="/books/">View all books</a></p></div></section>{% endif %}
+{% endfor %}
 <section class="band red"><div class="shell strip"><div><h2>On Systems</h2><p>{{ settings.onSystemsText }}</p></div><p><a class="button light" href="{{ settings.onSystems }}" target="_blank" rel="noopener">Visit On Systems{% include "newtab.njk" %}</a></p></div></section>
 {% endblock %}

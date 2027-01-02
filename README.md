@@ -6,6 +6,7 @@ Static site built with Eleventy, hosted on GitHub Pages. No database, no server,
 - `data/` site settings and home page choices
 - `includes/`, `pages/` templates
 - `assets/` styles, script, fonts, covers
+- `docs/` release record
 - `samples/` used only for the private preview (`PREVIEW=1 npm run build`)
 - `.pages.yml` editing screens for Pages CMS
 - `.github/workflows/publish.yml` builds and publishes

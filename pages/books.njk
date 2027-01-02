@@ -5,9 +5,7 @@ pageTitle: Books
 pageDescription: Every book I have written or announced.
 ---
 {% extends "layouts/base.njk" %}{% import "cards.njk" as c %}
-{% set items = collections.books %}{% if not items.length %}{% set noindex = true %}{% endif %}
 {% block main %}<div class="shell listing"><h1>Books</h1><p class="sub">Every book I have written or announced.</p>
-{% if items.length %}{{ c.filters(items, [["category","Category"],["availability","Status"]]) }}
-<div class="books" data-list>{% for i in items %}{{ c.book(i, "h2") }}{% endfor %}</div>
-<p class="none" hidden>Nothing matches these filters. <button type="button" data-clear>Clear filters</button></p>
-<nav class="pages" aria-label="Pages" hidden></nav>{% else %}<p>Nothing has been published here yet.</p>{% endif %}</div>{% endblock %}
+{% if collections.series.length %}<section class="group"><h2>Book series</h2>{% for s in collections.series %}{{ c.seriesCard(s, collections.books | inSeries(s.fileSlug)) }}{% endfor %}</section>{% endif %}
+{% set alone = collections.books | standalone %}{% if alone.length %}<section class="group"><h2>Standalone books</h2><div class="books">{% for b in alone %}{{ c.book(b) }}{% endfor %}</div></section>{% endif %}
+{% if not collections.books.length %}<p>New books will appear here.</p>{% endif %}</div>{% endblock %}

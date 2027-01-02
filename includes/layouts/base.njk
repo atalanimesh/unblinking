@@ -1,7 +1,4 @@
-{%- set nav = [["/perspectives/","Perspectives","perspectives"]] -%}
-{%- if collections.words.length %}{% set nav = (nav.push(["/words/","Words","words"]), nav) %}{% endif -%}
-{%- if collections.sound.length %}{% set nav = (nav.push(["/sound/","Sound","sound"]), nav) %}{% endif -%}
-{%- set nav = (nav.push(["/books/","Books","books"], ["/about/","About","about"]), nav) -%}
+{%- set nav = [["/perspectives/","Perspectives","perspectives"],["/words/","Words","words"],["/sound/","Sound","sound"],["/books/","Books","books"],["/about/","About","about"]] -%}
 {%- macro links(nav, section, settings) -%}
 {% for n in nav %}<li><a href="{{ n[0] }}"{% if section == n[2] %} aria-current="{{ 'page' if page.url == n[0] else 'true' }}"{% endif %}>{{ n[1] }}</a></li>
 {% endfor %}<li><a href="{{ settings.onSystems }}" target="_blank" rel="noopener">On Systems{% include "newtab.njk" %}</a></li>
@@ -42,7 +39,7 @@
 <a class="menu" href="#footer-nav" aria-haspopup="dialog">Menu</a>
 </div>
 </header>
-<dialog id="menu" aria-label="Menu"><div class="top"><span>{{ settings.name }}</span><button type="button" class="close">Close</button></div><nav aria-label="Menu"><ul>{{ links(nav, section, settings) }}<li><a href="/contact/">Contact</a></li></ul></nav></dialog>
+<dialog id="menu" aria-label="Menu"><div class="top"><span>{{ settings.name }}</span><button type="button" class="close">Close</button></div><nav aria-label="Menu"><ul>{{ links(nav, section, settings) }}<li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></nav></dialog>
 <main id="main" tabindex="-1">
 {% block main %}{{ content | safe }}{% endblock %}
 </main>

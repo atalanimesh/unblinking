@@ -55,7 +55,7 @@ if (list) {
 /* Search, entirely in the browser */
 const out = $("#results");
 if (out) {
-  const box = $("#q"), count = $(".count"), nav = $(".pages"), q0 = new URLSearchParams(location.search);
+  const box = $("#q"), kind = $("#type"), count = $(".count"), nav = $(".pages"), q0 = new URLSearchParams(location.search);
   const norm = (s) => s.normalize("NFC").toLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[’‘]/g, "'");
   let index, page = Math.max(1, +q0.get("page") || 1);
   const marked = (el, text, words) => {
@@ -65,10 +65,10 @@ if (out) {
   const run = async () => {
     const q = box.value.trim(), words = norm(q).split(/\s+/).filter(Boolean);
     out.replaceChildren(); nav.hidden = true;
-    const p = new URLSearchParams(); if (q) p.set("q", q); if (page > 1) p.set("page", page); setUrl(p);
+    const p = new URLSearchParams(); if (q) p.set("q", q); if (kind.value) p.set("type", kind.value); if (page > 1) p.set("page", page); setUrl(p);
     if (!words.length) { count.textContent = ""; return; }
     try { index ||= await (await fetch(out.dataset.index)).json(); } catch { count.textContent = "Search could not load. Check your connection and try again."; return; }
-    const hits = index.map((e) => {
+    const hits = index.filter((e) => !kind.value || e.type === kind.value).map((e) => {
       const t = norm(e.title), all = norm([e.title, e.meta, e.text, e.type].join(" "));
       return words.every((w) => all.includes(w)) ? { e, s: words.filter((w) => t.includes(w)).length } : null;
     }).filter(Boolean).sort((a, b) => b.s - a.s);
@@ -83,7 +83,8 @@ if (out) {
     }
     pager(nav, Math.ceil(hits.length / PER_PAGE), page, (n) => { page = n; run(); scrollTo(0, 0); });
   };
-  box.value = q0.get("q") || "";
+  box.value = q0.get("q") || ""; kind.value = q0.get("type") || ""; if (kind.selectedIndex < 0) kind.value = "";
+  kind.addEventListener("change", () => { page = 1; run(); });
   box.form.addEventListener("submit", (e) => { e.preventDefault(); page = 1; run(); });
   run();
 }
